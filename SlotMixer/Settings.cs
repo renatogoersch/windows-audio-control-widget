@@ -5,8 +5,7 @@ using SlotMixer.Audio;
 
 namespace SlotMixer;
 
-/// <summary>What a slot's shortcuts do.</summary>
-/// <summary>ToggleMicMute only exists on the Windows slot: it mutes the default microphone.</summary>
+/// <summary>What a slot's shortcuts do. ToggleMicMute mutes the microphone the slot's app uses (the default one on the Windows slot).</summary>
 internal enum SlotAction { CycleOutput, VolumeUp, VolumeDown, ToggleMute, ToggleMicMute }
 
 internal sealed class SlotConfig
@@ -25,7 +24,7 @@ internal sealed class SlotConfig
     /// <summary>Global shortcut that mutes and unmutes this slot's app.</summary>
     public Hotkey? MuteHotkey { get; set; }
 
-    /// <summary>Windows slot only: mutes and unmutes the default microphone.</summary>
+    /// <summary>Mutes and unmutes the microphone this slot's app uses (the default one on the Windows slot).</summary>
     public Hotkey? MicMuteHotkey { get; set; }
 
     public Hotkey? HotkeyFor(SlotAction action) => action switch

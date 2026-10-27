@@ -24,6 +24,7 @@ COMO USAR
         vermelho = não deu) e um aviso aparece na tela, inclusive em jogos em janela sem borda.
       - Aumentar volume e Diminuir volume: 5% por vez; segurar a tecla continua mudando.
       - Mudo: liga e desliga o mudo do app.
+      - Mudo do microfone: liga e desliga o mudo do microfone que o app usa (o fixado nele ou o padrão).
     Clique na linha e aperte a combinação desejada (Backspace remove, Esc cancela).
  7. Escolher por quais saídas o "Alternar saída" passa: no clique normal no slot, cada saída tem
     um ícone ↻. Clique nele (ou use o botão direito na linha) para tirar a saída do ciclo.

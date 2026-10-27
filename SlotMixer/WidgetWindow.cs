@@ -40,7 +40,7 @@ internal sealed partial class WidgetWindow : Window
     const int BalanceHotkeyBase = 5000;
 
     static readonly SlotAction[] SlotActions =
-        { SlotAction.CycleOutput, SlotAction.VolumeUp, SlotAction.VolumeDown, SlotAction.ToggleMute };
+        { SlotAction.CycleOutput, SlotAction.VolumeUp, SlotAction.VolumeDown, SlotAction.ToggleMute, SlotAction.ToggleMicMute };
 
     static Brush[] Palette => Theme.Current.Palette;
 
@@ -1253,7 +1253,7 @@ internal sealed partial class WidgetWindow : Window
 
         foreach (var (i, config) in HotkeyOwners())
         {
-            foreach (var action in ActionsFor(i))
+            foreach (var action in SlotActions)
             {
                 if (config.HotkeyFor(action) is not { } hotkey)
                     continue;
@@ -1293,7 +1293,7 @@ internal sealed partial class WidgetWindow : Window
         if (id > BalanceHotkeyBase)
             OnBalanceHotkey(id - BalanceHotkeyBase);
         else if (id > MicMuteHotkeyBase)
-            ToggleMicMute();
+            ToggleSlotMicMute(id - MicMuteHotkeyBase - 1);
         else if (id > MuteHotkeyBase)
             ToggleMute(id - MuteHotkeyBase - 1);
         else if (id > VolumeDownHotkeyBase)
@@ -1326,7 +1326,7 @@ internal sealed partial class WidgetWindow : Window
 
     static void ShowHotkeys(SlotView view, SlotConfig config) =>
         view.SetHotkeys(config.Hotkey?.ToString(), config.VolumeUpHotkey?.ToString(), config.VolumeDownHotkey?.ToString(),
-            config.MuteHotkey?.ToString());
+            config.MuteHotkey?.ToString(), config.MicMuteHotkey?.ToString());
 
     /// <summary>
     /// A volume shortcut of a slot was pressed (or is being held): nudge the app's volume and show where it stands.
@@ -1558,7 +1558,7 @@ internal sealed partial class WidgetWindow : Window
     {
         foreach (var (i, config) in HotkeyOwners())
         {
-            foreach (var action in ActionsFor(i))
+            foreach (var action in SlotActions)
             {
                 if (HotkeyId(action, i) != exceptId && hotkey.SameAs(config.HotkeyFor(action)))
                     return $"{SlotLabel(i)} ({ActionTitle(action, i).ToLowerInvariant()})";

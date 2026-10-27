@@ -6,11 +6,11 @@ Cada versão ganha uma seção `## X.Y.Z`; o texto dela vira o corpo do Release 
 
 **Português**
 
-- **Clique duplo do meio = mudo do microfone do slot.** Muta o microfone que o app daquele slot usa: o que está fixado nele ou, se ele segue o Windows, o microfone padrão (no slot do Windows, sempre o padrão). O microfone mudo aparece em vermelho no canto de cima, à direita (o lado oposto ao do mudo do app): bolinha vermelha se o app está gravando por ele, círculo vermelho vazio se está mudo mas sem uso; a dica também avisa. O clique simples do meio continua ligando e desligando o mudo do app, mas agora espera um instante (no máximo 0,35 s) para saber se vem um segundo clique.
+- **Clique duplo do meio = mudo do microfone do slot.** Muta o microfone que o app daquele slot usa: o que está fixado nele ou, se ele segue o Windows, o microfone padrão (no slot do Windows, sempre o padrão). O microfone mudo aparece em vermelho no canto de cima, à direita (o lado oposto ao do mudo do app): bolinha vermelha se o app está gravando por ele, círculo vermelho vazio se está mudo mas sem uso; a dica também avisa. **Atalho "Mudo do microfone"** em todos os slots (botão direito › Atalhos), não só no do Windows. O clique simples do meio continua ligando e desligando o mudo do app, mas agora espera um instante (no máximo 0,35 s) para saber se vem um segundo clique.
 
 **English**
 
-- **Double middle-click = mute the slot's microphone.** It mutes the microphone that slot's app uses: the one pinned to it or, if it follows Windows, the default microphone (on the Windows slot, always the default). A muted microphone shows in red at the top right (opposite the app's own mute mark): a red dot if the app is recording from it, an empty red circle if it is muted but not in use; the tooltip says so too. A single middle-click still toggles the app's mute, but it now waits a moment (0.35 s at most) to see whether a second click follows.
+- **Double middle-click = mute the slot's microphone.** It mutes the microphone that slot's app uses: the one pinned to it or, if it follows Windows, the default microphone (on the Windows slot, always the default). A muted microphone shows in red at the top right (opposite the app's own mute mark): a red dot if the app is recording from it, an empty red circle if it is muted but not in use; the tooltip says so too. **A "Microphone mute" shortcut** on every slot (right-click › Shortcuts), not only on the Windows slot. A single middle-click still toggles the app's mute, but it now waits a moment (0.35 s at most) to see whether a second click follows.
 ## 1.7.1
 
 **Português**

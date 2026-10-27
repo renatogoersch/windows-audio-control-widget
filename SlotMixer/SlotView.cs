@@ -337,7 +337,7 @@ internal sealed class SlotView : HoverBorder
         SetVolume(null);
         SetMuted(false);
         SetMic(live: false, muted: false);
-        SetHotkeys(null, null, null, null);
+        SetHotkeys(null, null, null, null, null);
     }
 
     public void SetApp(ImageSource? icon, bool online, DeviceBadge? output, DeviceBadge? input, string tooltip)
@@ -431,7 +431,7 @@ internal sealed class SlotView : HoverBorder
     }
 
     /// <summary>Shortcut lines of the tooltip; when there is none the lines are hidden.</summary>
-    public void SetHotkeys(string? cycle, string? volumeUp, string? volumeDown, string? mute)
+    public void SetHotkeys(string? cycle, string? volumeUp, string? volumeDown, string? mute, string? micMute)
     {
         var lines = new List<string>();
         if (cycle != null)
@@ -440,6 +440,8 @@ internal sealed class SlotView : HoverBorder
             lines.Add(L("Volume +: {0}   ·   Volume −: {1}", volumeUp ?? "—", volumeDown ?? "—"));
         if (mute != null)
             lines.Add(L("Mudo: {0}", mute));
+        if (micMute != null)
+            lines.Add(L("Mudo do microfone: {0}", micMute));
 
         _tipHotkey.Text = string.Join("\n", lines);
         _tipHotkey.Visibility = lines.Count == 0 ? Visibility.Collapsed : Visibility.Visible;

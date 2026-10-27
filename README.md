@@ -18,7 +18,7 @@ The program speaks **English or Portuguese**, following the Windows display lang
 | Hover | Tooltip: `App → output`, microphone (if pinned or in use), volume and shortcuts |
 | **Windows slot** (blue logo, right after the headset) | Click: switch the **Windows default** output and microphone. Scroll: master volume. Right-click: shortcuts |
 | Click the headset | Adds a slot (up to 8) |
-| Right-click a slot | Only what belongs to the slot: change/choose app, **Shortcuts** section (switch output, volume up and down, mute), empty, remove slot |
+| Right-click a slot | Only what belongs to the slot: change/choose app, **Shortcuts** section (switch output, volume up and down, mute, microphone mute), empty, remove slot |
 | Right-click the headset | The program menu: add slot, **profiles**, **device icons**, **game/chat balance**, **move the widget**, **help and preferences** (language, updates, diagnostics), start with Windows, install/uninstall, exit |
 
 The small icon at the bottom right of a slot is the app's **output type** (headphones, speakers, monitor) in the device's color; the one at the bottom left, a microphone, only shows when the app is pinned to a microphone other than the default. A dimmed icon means the app is closed (the slot is kept).
@@ -31,11 +31,12 @@ Three "live" signals, always in **green** (device colors are never green, so the
 
 ### Shortcuts per slot
 
-Right-click a slot › **Shortcuts** section: four actions, each with its key combination on the right. Click the row and press the combination (`Esc` cancels, `Backspace` removes). It requires Ctrl/Alt/Shift/Win (F13–F24 work alone) and refuses combinations already used by another slot, profile or program.
+Right-click a slot › **Shortcuts** section: five actions, each with its key combination on the right. Click the row and press the combination (`Esc` cancels, `Backspace` removes). It requires Ctrl/Alt/Shift/Win (F13–F24 work alone) and refuses combinations already used by another slot, profile or program.
 
 - **Switch output**: the slot's app moves to the next output (alphabetical order, wrapping around). The slot flashes a green ✓ (switched) or a red ✕ (could not: app closed, no audio yet, no other output marked) and a message appears on screen with the app, the output and the position (`2 of 3`).
 - **Volume up** / **Volume down**: 5% at a time, and **holding the key keeps going**. The message shows the volume with a bar. Handy in games, where the taskbar is hidden. Raising the volume (by shortcut or by wheel) also unmutes.
 - **Mute**: mutes or unmutes the app (the same mute as the Windows Volume mixer). While muted, the slot shows a crossed-out red speaker at the top left and the tooltip says "Muted".
+- **Microphone mute**: mutes or unmutes the microphone that slot's app uses (the one pinned to it, otherwise the default), with an on-screen message naming the app. A muted microphone shows at the slot's top right (see above).
 
 **Which outputs the switch walks through**: every output in the click menu has a ↻ switch on the right (shown even before a shortcut exists). Click it, or right-click the row, to take the output out of the cycle (dimmed icon) or put it back. An output outside the cycle stays in the list for manual choice; only the shortcut skips it. Changing the slot's app keeps the shortcuts and this choice.
 

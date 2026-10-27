@@ -24,6 +24,7 @@ HOW TO USE
         switched, red = could not) and a message appears on screen, even over borderless games.
       - Volume up and Volume down: 5% at a time; holding the key keeps going.
       - Mute: mutes and unmutes the app.
+      - Microphone mute: mutes and unmutes the microphone the app uses (the one pinned to it, or the default).
     Click the row and press the combination you want (Backspace removes, Esc cancels).
  7. Choosing which outputs "Switch output" goes through: in the slot's normal click menu every
     output has a ↻ icon. Click it (or right-click the row) to take the output out of the cycle.

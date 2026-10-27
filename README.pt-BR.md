@@ -18,7 +18,7 @@ O programa fala **português ou inglês**, conforme o idioma de exibição do Wi
 | Passar o mouse | Tooltip: `App → saída`, microfone (se fixado ou em uso), volume e atalhos |
 | **Slot do Windows** (logo azul, logo depois do headset) | Clique: trocar a saída e o microfone **padrão do Windows**. Rolagem: volume geral. Botão direito: atalhos |
 | Clique no headset | Adiciona um slot (até 8) |
-| Botão direito no slot | Só o que é do slot: trocar/escolher app, seção **Atalhos** (alternar saída, aumentar e diminuir volume, mudo), esvaziar, remover slot |
+| Botão direito no slot | Só o que é do slot: trocar/escolher app, seção **Atalhos** (alternar saída, aumentar e diminuir volume, mudo, mudo do microfone), esvaziar, remover slot |
 | Botão direito no headset | O menu do programa: adicionar slot, **perfis**, **ícones dos dispositivos**, **equilíbrio jogo/chat**, **mover o widget**, **ajuda e preferências** (idioma, atualizações, diagnóstico), iniciar com o Windows, instalar/desinstalar, sair |
 
 O ícone pequeno no canto inferior direito do slot é o **tipo da saída** do app (fone, caixa de som, monitor), na cor do dispositivo; o do canto inferior esquerdo, um microfone, só aparece quando o app está fixado em um microfone diferente do padrão. Slot com ícone esmaecido = app fechado (a alocação é mantida).
@@ -31,11 +31,12 @@ Três sinais "ao vivo", sempre em **verde** (a cor dos dispositivos nunca é ver
 
 ### Atalhos por slot
 
-Botão direito no slot › seção **Atalhos**: quatro ações, cada uma com a sua combinação à direita. Clique na linha e aperte a combinação (`Esc` cancela, `Backspace` remove). Exige Ctrl/Alt/Shift/Win (F13–F24 valem sozinhas) e recusa combinações já usadas por outro slot, perfil ou programa.
+Botão direito no slot › seção **Atalhos**: cinco ações, cada uma com a sua combinação à direita. Clique na linha e aperte a combinação (`Esc` cancela, `Backspace` remove). Exige Ctrl/Alt/Shift/Win (F13–F24 valem sozinhas) e recusa combinações já usadas por outro slot, perfil ou programa.
 
 - **Alternar saída**: o app do slot passa para a próxima saída (ordem alfabética, volta ao início). O slot pisca com selo ✓ verde (trocou) ou ✕ vermelho (não deu: app fechado, sem áudio ainda, nenhuma outra saída marcada) e um aviso aparece na tela com app, saída e posição (`2 de 3`).
 - **Aumentar volume** / **Diminuir volume**: 5% por vez, e **segurar a tecla continua mudando**. O aviso mostra o volume com uma barra. Úteis em jogo, onde a barra de tarefas some. Aumentar o volume (pelo atalho ou pela rolagem do mouse) também tira o mudo.
 - **Mudo**: liga e desliga o mudo do app (o mesmo mudo do Mixer de volume do Windows). Enquanto o app está mudo, o slot mostra um alto-falante vermelho cortado no canto superior esquerdo e o tooltip diz "Mudo".
+- **Mudo do microfone**: liga e desliga o mudo do microfone que o app do slot usa (o fixado nele ou, se não houver, o padrão), com aviso na tela com o nome do app. O microfone mudo aparece no canto superior direito do slot (veja acima).
 
 **Quais saídas o alternar percorre**: cada saída da lista do clique normal tem um ícone ↻ à direita (aparece mesmo antes de existir o atalho). Clicar nele, ou com o botão direito sobre a linha, tira a saída do ciclo (ícone apagado) ou a devolve. A saída fora do ciclo continua na lista para escolha manual; só o atalho a ignora. Trocar o app do slot mantém os atalhos e essa escolha.
 

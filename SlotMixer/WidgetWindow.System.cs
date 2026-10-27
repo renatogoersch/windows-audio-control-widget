@@ -115,7 +115,7 @@ internal sealed partial class WidgetWindow
         var flyout = new Flyout();
         flyout.AddHeader(null, SystemTitle, L("Atalhos para a saída padrão e o volume geral"));
         flyout.AddLabel(L("Atalhos"));
-        foreach (var action in ActionsFor(SystemSlotIndex))
+        foreach (var action in SlotActions)
         {
             flyout.AddItem(ActionTitle(action, SystemSlotIndex), () => ShowSlotHotkeyCapture(SystemSlotIndex, action),
                 trailing: config.HotkeyFor(action)?.ToString() ?? L("definir…"));
@@ -331,12 +331,6 @@ internal sealed partial class WidgetWindow
         slot == SystemSlotIndex ? _system
         : slot >= 0 && slot < _views.Count ? _views[slot]
         : null;
-
-    /// <summary>The shortcuts a slot can have: the Windows slot also mutes the microphone.</summary>
-    static SlotAction[] ActionsFor(int slot) => slot == SystemSlotIndex ? SystemActions : SlotActions;
-
-    static readonly SlotAction[] SystemActions =
-        { SlotAction.CycleOutput, SlotAction.VolumeUp, SlotAction.VolumeDown, SlotAction.ToggleMute, SlotAction.ToggleMicMute };
 
     static string SlotLabel(int slot) => slot == SystemSlotIndex ? L("slot do Windows") : L("slot {0}", slot + 1);
 
