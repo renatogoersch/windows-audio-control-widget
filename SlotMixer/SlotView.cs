@@ -190,6 +190,7 @@ internal sealed class SlotView : HoverBorder
 
     public event Action<SlotView>? Clicked;
     public event Action<SlotView>? MiddleClicked;
+    public event Action<SlotView>? MiddleDoubleClicked;
     public event Action<SlotView>? ContextRequested;
     public event Action<SlotView>? Entered;
     public event Action<SlotView, int>? Scrolled;
@@ -413,7 +414,7 @@ internal sealed class SlotView : HoverBorder
 
         _tipVolume.Text = _muted
             ? (_percent is { } level ? L("Mudo  ·  volume {0}%", level) : L("Mudo"))
-            : L("Volume {0}%  ·  role o mouse para ajustar  ·  clique do meio: mudo", _percent);
+            : L("Volume {0}%  ·  role o mouse para ajustar  ·  clique do meio: mudo  ·  duplo: microfone", _percent);
         _tipVolume.Visibility = Visibility.Visible;
     }
 
@@ -460,6 +461,8 @@ internal sealed class SlotView : HoverBorder
     }
 
     protected override void OnMiddleClicked() => MiddleClicked?.Invoke(this);
+
+    protected override void OnMiddleDoubleClicked() => MiddleDoubleClicked?.Invoke(this);
 
     protected override void OnHoverChanged(bool hovered)
     {

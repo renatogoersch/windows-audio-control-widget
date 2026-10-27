@@ -81,6 +81,10 @@ internal static class Native
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool IsWindow(IntPtr hwnd);
 
+    /// <summary>The time, in milliseconds, within which a second click makes a double click (the Windows mouse setting).</summary>
+    [DllImport("user32.dll")]
+    public static extern uint GetDoubleClickTime();
+
     /// <summary>Lets a windowed program print to the console it was started from (-1 = the parent's).</summary>
     [DllImport("kernel32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

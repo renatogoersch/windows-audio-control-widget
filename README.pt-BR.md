@@ -14,6 +14,7 @@ O programa fala **português ou inglês**, conforme o idioma de exibição do Wi
 | Clique num slot com app | Lista as saídas de áudio **e os microfones**; clique numa opção para trocar (✓ = atual). Cada saída tem um ícone ↻ (veja abaixo) |
 | Rolar o mouse sobre o slot | Volume do app, de 5% em 5% |
 | Clique do meio no slot | Liga e desliga o mudo do app (no slot do Windows, o mudo geral) |
+| Clique duplo do meio no slot | Liga e desliga o mudo do microfone padrão |
 | Passar o mouse | Tooltip: `App → saída`, microfone (se fixado ou em uso), volume e atalhos |
 | **Slot do Windows** (logo azul, logo depois do headset) | Clique: trocar a saída e o microfone **padrão do Windows**. Rolagem: volume geral. Botão direito: atalhos |
 | Clique no headset | Adiciona um slot (até 8) |

@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 namespace SlotMixer;
 
@@ -9,6 +10,14 @@ internal abstract class HoverBorder : Border
 {
     bool _hover;
     bool _down;
+
+    /// <summary>Waits to see whether a middle click is followed by a second one before it counts as a single.</summary>
+    DispatcherTimer? _middleTimer;
+
+    bool _middleWaiting;
+
+    /// <summary>The longest a single middle click waits for its second click, whatever the system's double-click time is.</summary>
+    const int MaxMiddleWaitMs = 350;
 
     protected HoverBorder(double width, double height)
     {
@@ -33,8 +42,37 @@ internal abstract class HoverBorder : Border
         MouseUp += (_, e) =>
         {
             if (e.ChangedButton == MouseButton.Middle)
-                OnMiddleClicked();
+                MiddleClick();
         };
+    }
+
+    /// <summary>
+    /// A middle click is a single one only once the double-click time has passed with no second click; a second click
+    /// inside it makes it a double click instead (and the single one never happens).
+    /// </summary>
+    void MiddleClick()
+    {
+        if (_middleWaiting)
+        {
+            _middleTimer?.Stop();
+            _middleWaiting = false;
+            OnMiddleDoubleClicked();
+            return;
+        }
+
+        _middleTimer ??= new DispatcherTimer();
+        _middleTimer.Tick -= OnMiddleWaitOver;
+        _middleTimer.Tick += OnMiddleWaitOver;
+        _middleTimer.Interval = TimeSpan.FromMilliseconds(Math.Min(Native.GetDoubleClickTime(), MaxMiddleWaitMs));
+        _middleWaiting = true;
+        _middleTimer.Start();
+    }
+
+    void OnMiddleWaitOver(object? sender, EventArgs e)
+    {
+        _middleTimer?.Stop();
+        _middleWaiting = false;
+        OnMiddleClicked();
     }
 
     protected virtual void OnHoverChanged(bool hovered) { }
@@ -44,6 +82,8 @@ internal abstract class HoverBorder : Border
     protected virtual void OnContextRequested() { }
 
     protected virtual void OnMiddleClicked() { }
+
+    protected virtual void OnMiddleDoubleClicked() { }
 
     void UpdateBackground()
     {

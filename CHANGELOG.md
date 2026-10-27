@@ -2,6 +2,15 @@
 
 Cada versão ganha uma seção `## X.Y.Z`; o texto dela vira o corpo do Release no GitHub (veja `tools/release-notes.ps1`).
 
+## 1.7.2
+
+**Português**
+
+- **Clique duplo do meio = mudo do microfone**, em qualquer slot (o microfone padrão do Windows). O clique simples do meio continua ligando e desligando o mudo do app, mas agora espera um instante (no máximo 0,35 s) para saber se vem um segundo clique. A dica do slot lembra os dois gestos.
+
+**English**
+
+- **Double middle-click = microphone mute**, on any slot (the default Windows microphone). A single middle-click still toggles the app's mute, but it now waits a moment (0.35 s at most) to see whether a second click follows. The slot tooltip mentions both gestures.
 ## 1.7.1
 
 **Português**

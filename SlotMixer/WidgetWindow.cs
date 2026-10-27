@@ -364,6 +364,7 @@ internal sealed partial class WidgetWindow : Window
             view.Entered += ShowVolume;
             view.Scrolled += OnSlotScrolled;
             view.MiddleClicked += slotView => ToggleMute(slotView.Index);
+            view.MiddleDoubleClicked += _ => ToggleMicMute();
             if (_tipStyle != null)
                 view.ApplyTipStyle(_tipStyle);
             _views.Add(view);

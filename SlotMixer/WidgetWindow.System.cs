@@ -47,6 +47,7 @@ internal sealed partial class WidgetWindow
         _system.Entered += _ => ShowSystemVolume();
         _system.Scrolled += (_, wheelDelta) => OnSystemScrolled(wheelDelta);
         _system.MiddleClicked += _ => ToggleMasterMute();
+        _system.MiddleDoubleClicked += _ => ToggleMicMute();
 
         _panel.Children.Add(_system);
         _panel.Children.Add(_divider);
