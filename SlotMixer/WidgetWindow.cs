@@ -50,6 +50,9 @@ internal sealed partial class WidgetWindow : Window
         public string? DeviceId { get; set; }
         public string? InputId { get; set; }
 
+        /// <summary>The microphone the app uses: the one it is pinned to, else the one it is recording from right now.</summary>
+        public string? MicId { get; set; }
+
         /// <summary>
         /// The processes of the app that have an audio session playing right now; those are the ones listened to for the
         /// sound line (see <see cref="AppLevels"/>).
@@ -458,7 +461,7 @@ internal sealed partial class WidgetWindow : Window
 
         // One pass over every audio session gives the mute state of all slots at once.
         var audio = new Dictionary<uint, AppAudioState>();
-        var capturing = new HashSet<uint>();
+        var capturing = new Dictionary<uint, List<string>>();
         try
         {
             audio = AppVolume.ReadAll();
@@ -482,6 +485,7 @@ internal sealed partial class WidgetWindow : Window
                 runtime.InputMeters = new List<IAudioMeterInformation>();
                 runtime.DeviceId = null;
                 runtime.InputId = null;
+                runtime.MicId = null;
                 view.SetEmpty();
                 continue;
             }
@@ -493,13 +497,14 @@ internal sealed partial class WidgetWindow : Window
                 : new List<uint>();
 
             // Only apps that have a recording session open need the second walk over the devices.
-            runtime.InputMeters = _settings.ShowActivity && runtime.Pids.Any(capturing.Contains)
+            runtime.InputMeters = _settings.ShowActivity && runtime.Pids.Any(capturing.ContainsKey)
                 ? AppVolume.OpenMeters(runtime.Pids, EDataFlow.Capture)
                 : new List<IAudioMeterInformation>();
             if (runtime.Pids.Count == 0)
             {
                 runtime.DeviceId = null;
                 runtime.InputId = null;
+                runtime.MicId = null;
                 view.SetApp(icon, online: false, output: null, input: null, L("{0} — fechado", config.Name));
                 ShowHotkeys(view, config);
                 continue;
@@ -524,10 +529,11 @@ internal sealed partial class WidgetWindow : Window
             view.SetInput(runtime.InputId == null ? null : NameOf(_inputs, runtime.InputId) ?? L("dispositivo desconhecido"));
             view.SetMuted(runtime.Pids.Any(pid => audio.TryGetValue(pid, out var state) && state.Muted));
 
-            // The microphone it records from: the one it is pinned to, or the default while it has a recording open.
-            var recording = runtime.Pids.Any(capturing.Contains);
-            var usesMic = runtime.InputId ?? (recording ? _defaultInputId : null);
-            view.SetMic(recording, usesMic != null && SystemAudio.GetMuted(usesMic) == true);
+            // The microphone it uses: the one it is pinned to, or the one it is recording from right now.
+            var recording = runtime.Pids.Any(capturing.ContainsKey);
+            runtime.MicId = runtime.InputId
+                ?? runtime.Pids.Where(capturing.ContainsKey).SelectMany(pid => capturing[pid]).FirstOrDefault();
+            view.SetMic(recording, runtime.MicId != null && SystemAudio.GetMuted(runtime.MicId) == true);
             ShowHotkeys(view, config);
         }
 
@@ -1413,8 +1419,10 @@ internal sealed partial class WidgetWindow : Window
     }
 
     /// <summary>
-    /// A double middle click on a slot: flips the mute of the microphone that slot's app records from, which is the one
-    /// it is pinned to or, when it follows the system, the default one.
+    /// A double middle click, or the shortcut, on a slot: flips the mute of the microphone that slot's app uses, which is
+    /// the one it is pinned to or the one it is recording from right now. Windows cannot mute the microphone of one app
+    /// alone (the session mute is ignored for recording), so this mutes that device, and only that device, for whoever
+    /// else uses it too. An app that follows the system and is not recording has no microphone to mute yet.
     /// </summary>
     void ToggleSlotMicMute(int slot)
     {
@@ -1436,18 +1444,25 @@ internal sealed partial class WidgetWindow : Window
             return;
         }
 
-        var pinned = _runtime[slot].InputId;
-        var muted = pinned == null ? SystemAudio.ToggleMicMute() : SystemAudio.ToggleMicMute(pinned);
-        if (muted is not { } now)
+        if (_runtime[slot].MicId is not { } micId)
         {
             view.Flash(false);
-            _osd.Flash(icon, config.Name, pinned == null ? L("Nenhum microfone padrão") : L("Microfone indisponível"), null);
+            _osd.Flash(icon, config.Name, L("Não usa microfone agora — escolha um no menu do slot"), null);
+            return;
+        }
+
+        if (SystemAudio.ToggleMute(micId) is not { } now)
+        {
+            view.Flash(false);
+            _osd.Flash(icon, config.Name, L("Microfone indisponível"), null);
             return;
         }
 
         Refresh();
         view.Flash(true);
-        _osd.Flash(icon, config.Name, now ? L("Microfone mudo") : L("Microfone ativado"),
+        var deviceName = NameOf(_inputs, micId);
+        var state = now ? L("Microfone mudo") : L("Microfone ativado");
+        _osd.Flash(icon, config.Name, deviceName == null ? state : $"{state}  ·  {deviceName}",
             new DeviceBadge("", now ? Theme.Current.Error : Theme.Current.Text));
     }
 

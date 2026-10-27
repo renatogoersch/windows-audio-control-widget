@@ -93,15 +93,22 @@ internal static class AppVolume
         return target;
     }
 
-    /// <summary>The processes that are capturing from a microphone right now (an active session on a recording device).</summary>
-    public static HashSet<uint> ReadCapturing()
+    /// <summary>
+    /// The processes that are capturing from a microphone right now (an active session on a recording device), each with
+    /// the ids of the microphones it records from.
+    /// </summary>
+    public static Dictionary<uint, List<string>> ReadCapturing()
     {
-        var capturing = new HashSet<uint>();
-        Endpoints.ForEachSession((pid, session) =>
+        var capturing = new Dictionary<uint, List<string>>();
+        Endpoints.ForEachSession((deviceId, pid, session) =>
         {
             session.GetState(out var state);
-            if (state == 1)
-                capturing.Add(pid);
+            if (state != 1)
+                return;
+
+            if (!capturing.TryGetValue(pid, out var devices))
+                capturing[pid] = devices = new List<string>();
+            devices.Add(deviceId);
         }, EDataFlow.Capture);
         return capturing;
     }

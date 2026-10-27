@@ -105,14 +105,11 @@ internal static class SystemAudio
     }
 
     /// <summary>
-    /// Flips the mute of one microphone and returns the new state (null when it is not there). The default microphone goes
-    /// through <see cref="ToggleMicMute()"/> so that the one calls use stays in step with it.
+    /// Flips the mute of this one microphone, and only this one, and returns the new state (null when it is not there).
+    /// Unlike <see cref="ToggleMicMute()"/> it leaves the communications device alone, so it never reaches another microphone.
     /// </summary>
-    public static bool? ToggleMicMute(string deviceId)
+    public static bool? ToggleMute(string deviceId)
     {
-        if (SameDevice(deviceId, Endpoints.GetDefaultId(EDataFlow.Capture, ERole.Console)))
-            return ToggleMicMute();
-
         try
         {
             var endpoint = OpenEndpoint(deviceId);

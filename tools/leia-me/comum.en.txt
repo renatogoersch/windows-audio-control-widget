@@ -9,7 +9,7 @@ HOW TO USE
     (blue logo) and 3 app slots (+).
  3. Click an empty slot and choose an app that is open (Chrome, Discord, a game...).
  4. Click the app's icon to choose the audio output and microphone for that app only.
-    Scroll the mouse wheel over the icon to adjust the volume; middle-click toggles mute and a double middle-click toggles the mute of the microphone that slot's app uses.
+    Scroll the mouse wheel over the icon to adjust the volume; middle-click toggles mute and a double middle-click toggles the mute of the microphone that slot's app uses (the one pinned to it or the one it is recording from; it applies to the device, so other apps on the same microphone are muted too).
     The small icon in the corner of the slot shows the output type (headphones, speakers, monitor).
     At the top right: a green dot = the app is using the microphone; red = that microphone is
     muted (a filled dot if the app is recording, an empty circle if not). A green outline on the
@@ -24,7 +24,7 @@ HOW TO USE
         switched, red = could not) and a message appears on screen, even over borderless games.
       - Volume up and Volume down: 5% at a time; holding the key keeps going.
       - Mute: mutes and unmutes the app.
-      - Microphone mute: mutes and unmutes the microphone the app uses (the one pinned to it, or the default).
+      - Microphone mute: mutes and unmutes the microphone the app uses (the one pinned to it, or the one it is recording from).
     Click the row and press the combination you want (Backspace removes, Esc cancels).
  7. Choosing which outputs "Switch output" goes through: in the slot's normal click menu every
     output has a ↻ icon. Click it (or right-click the row) to take the output out of the cycle.

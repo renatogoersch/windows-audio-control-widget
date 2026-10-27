@@ -83,7 +83,11 @@ internal static class Endpoints
     }
 
     /// <summary>Visits every per-app audio session on every active playback (or, with <paramref name="flow"/>, recording) device with the owning process id.</summary>
-    internal static void ForEachSession(Action<uint, IAudioSessionControl2> visit, EDataFlow flow = EDataFlow.Render)
+    internal static void ForEachSession(Action<uint, IAudioSessionControl2> visit, EDataFlow flow = EDataFlow.Render) =>
+        ForEachSession((_, pid, session) => visit(pid, session), flow);
+
+    /// <summary>The same walk, also giving the id of the device each session is on.</summary>
+    internal static void ForEachSession(Action<string, uint, IAudioSessionControl2> visit, EDataFlow flow)
     {
         var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumeratorComObject();
         enumerator.EnumAudioEndpoints(flow, DeviceStateActive, out var devices);
@@ -94,6 +98,7 @@ internal static class Endpoints
             try
             {
                 devices.Item(d, out var device);
+                device.GetId(out var deviceId);
                 var iid = typeof(IAudioSessionManager2).GUID;
                 device.Activate(ref iid, ClsctxAll, IntPtr.Zero, out var manager);
                 ((IAudioSessionManager2)manager).GetSessionEnumerator(out var sessions);
@@ -109,7 +114,7 @@ internal static class Endpoints
                         if (session.GetProcessId(out var pid) != 0 || pid == 0)
                             continue;
 
-                        visit(pid, session);
+                        visit(deviceId, pid, session);
                     }
                     catch (COMException)
                     {

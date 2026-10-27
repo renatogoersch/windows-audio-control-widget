@@ -14,7 +14,7 @@ O programa fala **português ou inglês**, conforme o idioma de exibição do Wi
 | Clique num slot com app | Lista as saídas de áudio **e os microfones**; clique numa opção para trocar (✓ = atual). Cada saída tem um ícone ↻ (veja abaixo) |
 | Rolar o mouse sobre o slot | Volume do app, de 5% em 5% |
 | Clique do meio no slot | Liga e desliga o mudo do app (no slot do Windows, o mudo geral) |
-| Clique duplo do meio no slot | Liga e desliga o mudo do microfone que o app do slot usa: o fixado nele ou, se não houver, o padrão (no slot do Windows: o padrão) |
+| Clique duplo do meio no slot | Liga e desliga o mudo do microfone que o app do slot usa: o fixado nele ou aquele por onde está gravando agora (no slot do Windows: o padrão). Veja a nota em *Mudo do microfone* |
 | Passar o mouse | Tooltip: `App → saída`, microfone (se fixado ou em uso), volume e atalhos |
 | **Slot do Windows** (logo azul, logo depois do headset) | Clique: trocar a saída e o microfone **padrão do Windows**. Rolagem: volume geral. Botão direito: atalhos |
 | Clique no headset | Adiciona um slot (até 8) |
@@ -36,7 +36,7 @@ Botão direito no slot › seção **Atalhos**: cinco ações, cada uma com a su
 - **Alternar saída**: o app do slot passa para a próxima saída (ordem alfabética, volta ao início). O slot pisca com selo ✓ verde (trocou) ou ✕ vermelho (não deu: app fechado, sem áudio ainda, nenhuma outra saída marcada) e um aviso aparece na tela com app, saída e posição (`2 de 3`).
 - **Aumentar volume** / **Diminuir volume**: 5% por vez, e **segurar a tecla continua mudando**. O aviso mostra o volume com uma barra. Úteis em jogo, onde a barra de tarefas some. Aumentar o volume (pelo atalho ou pela rolagem do mouse) também tira o mudo.
 - **Mudo**: liga e desliga o mudo do app (o mesmo mudo do Mixer de volume do Windows). Enquanto o app está mudo, o slot mostra um alto-falante vermelho cortado no canto superior esquerdo e o tooltip diz "Mudo".
-- **Mudo do microfone**: liga e desliga o mudo do microfone que o app do slot usa (o fixado nele ou, se não houver, o padrão), com aviso na tela com o nome do app. O microfone mudo aparece no canto superior direito do slot (veja acima).
+- **Mudo do microfone**: liga e desliga o mudo do microfone que o app do slot usa (o fixado nele ou aquele por onde ele está gravando agora), com aviso na tela com o nome do app e do microfone. O microfone mudo aparece no canto superior direito do slot (veja acima). Um app que segue o microfone do Windows e não está gravando ainda não tem microfone para mutar; o aviso diz isso. **O Windows não deixa mutar o microfone de um app só** (o mudo por app é ignorado na gravação), então o que se muta é o *dispositivo* e todo app que usa o mesmo microfone fica mudo junto, por isso a marca vermelha aparece em todos eles. Para mutar só um app, dê a ele um microfone só dele (clique no slot e escolha um).
 
 **Quais saídas o alternar percorre**: cada saída da lista do clique normal tem um ícone ↻ à direita (aparece mesmo antes de existir o atalho). Clicar nele, ou com o botão direito sobre a linha, tira a saída do ciclo (ícone apagado) ou a devolve. A saída fora do ciclo continua na lista para escolha manual; só o atalho a ignora. Trocar o app do slot mantém os atalhos e essa escolha.
 
