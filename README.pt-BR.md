@@ -25,7 +25,7 @@ O ícone pequeno no canto inferior direito do slot é o **tipo da saída** do ap
 
 Três sinais "ao vivo", sempre em **verde** (a cor dos dispositivos nunca é verde, para não haver confusão):
 
-- **Círculo verde no canto superior direito**: o app está **usando o microfone** agora (como o ponto de privacidade dos celulares).
+- **Círculo verde no canto superior direito**: o app está **usando o microfone** agora (como o ponto de privacidade dos celulares). O mesmo lugar fica **vermelho** quando esse microfone está **mudo** (o clique duplo do meio, abaixo): bolinha vermelha enquanto o app está gravando por ele, círculo vermelho vazio quando está mudo mas sem uso. O círculo vermelho aparece nos slots com microfone fixado; um app que segue o microfone do Windows só o mostra enquanto está gravando.
 - **Anel verde ao redor do slot**: está **entrando som** pelo microfone daquele app (alguém falando). Fica mais forte com o volume e some alguns instantes depois do silêncio. A sensibilidade é a configuração `InputThreshold` do `settings.json` (padrão `0.05`; suba se um microfone ruidoso mantiver o anel aceso, desça se falar baixo não o acender).
 - **Contorno verde no ícone de saída** (o pequeno, no canto inferior direito): o app está **tocando som** por aquela saída; o contorno fica mais forte com o volume. Desliga em Ajuda e preferências › *Indicador de som nos slots*. Em cada app só aparece o seu som, mesmo que dois apps dividam a mesma saída; no slot do Windows, o contorno acende com qualquer som na saída padrão.
 

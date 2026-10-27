@@ -25,7 +25,7 @@ The small icon at the bottom right of a slot is the app's **output type** (headp
 
 Three "live" signals, always in **green** (device colors are never green, so they cannot be confused):
 
-- **Green circle at the top right**: the app is **using the microphone** right now (like the privacy dot on phones).
+- **Green circle at the top right**: the app is **using the microphone** right now (like the privacy dot on phones). The same spot turns **red** when that microphone is **muted** (the double middle-click below): a red dot while the app is recording from it, a red circle, empty inside, while it is muted but not in use. The red circle shows on slots with a pinned microphone; an app that follows the Windows microphone shows it only while it is recording.
 - **Green ring around the slot**: **sound is coming in** through that app's microphone (somebody talking). It gets stronger with the loudness and fades a moment after silence. The sensitivity is the `InputThreshold` setting in `settings.json` (default `0.05`; raise it if a noisy microphone keeps the ring on, lower it if talking quietly does not light it).
 - **Green outline on the output icon** (the small one at the bottom right): the app is **playing sound** through that output; the outline gets stronger with the loudness. Turn it off in Help and preferences › *Sound indicator on the slots*. Each app shows only its own sound, even when two apps share an output; on the Windows slot the outline lights for any sound on the default output.
 

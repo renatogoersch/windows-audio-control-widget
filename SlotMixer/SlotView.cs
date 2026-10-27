@@ -94,7 +94,11 @@ internal sealed class SlotView : HoverBorder
     float _activity;
     int _activityStep;
 
-    /// <summary>Green dot at the top right while the app is recording from a microphone, like the privacy dot of phones and macOS.</summary>
+    /// <summary>
+    /// The microphone mark at the top right, opposite the crossed-out speaker of a muted app: a green dot while the app is
+    /// recording from a microphone (like the privacy dot of phones and macOS), a red dot while it is recording and that
+    /// microphone is muted, and a red circle, empty inside, while the microphone is muted but not in use.
+    /// </summary>
     readonly Border _micDot = new()
     {
         Width = 9,
@@ -300,13 +304,21 @@ internal sealed class SlotView : HoverBorder
         _inputRing.Opacity = step switch { 1 => 0.55, 2 => 0.8, _ => 1.0 };
     }
 
-    /// <summary>Marks that the app is using the microphone right now (a green dot and a line in the tooltip).</summary>
-    public void SetMicLive(bool live)
+    /// <summary>
+    /// Shows whether the app is using the microphone right now (<paramref name="live"/>) and whether that microphone is
+    /// muted, as the dot or circle at the top right and a line in the tooltip.
+    /// </summary>
+    public void SetMic(bool live, bool muted)
     {
-        _micDot.BorderBrush = Theme.Current.Surface;
-        _micDot.Visibility = live ? Visibility.Visible : Visibility.Collapsed;
-        _tipMic.Text = L("Usando o microfone agora");
-        _tipMic.Visibility = live ? Visibility.Visible : Visibility.Collapsed;
+        var surface = Theme.Current.Surface;
+        _micDot.Background = !muted ? Success : live ? Failure : surface;
+        _micDot.BorderBrush = muted && !live ? Failure : surface;
+        _micDot.Visibility = live || muted ? Visibility.Visible : Visibility.Collapsed;
+
+        _tipMic.Text = muted
+            ? (live ? L("Usando o microfone agora, mas ele está mudo") : L("Microfone mudo"))
+            : L("Usando o microfone agora");
+        _tipMic.Visibility = live || muted ? Visibility.Visible : Visibility.Collapsed;
     }
 
     public void SetEmpty()
@@ -324,11 +336,11 @@ internal sealed class SlotView : HoverBorder
         SetInput(null);
         SetVolume(null);
         SetMuted(false);
-        SetMicLive(false);
+        SetMic(live: false, muted: false);
         SetHotkeys(null, null, null, null);
     }
 
-    public void SetApp(ImageSource? icon, bool online, DeviceBadge? output, DeviceBadge? input, string tooltip, bool inputMuted = false)
+    public void SetApp(ImageSource? icon, bool online, DeviceBadge? output, DeviceBadge? input, string tooltip)
     {
         _logo.Visibility = Visibility.Collapsed;
         _icon.Source = icon;
@@ -341,14 +353,14 @@ internal sealed class SlotView : HoverBorder
         _glyph.Visibility = icon != null ? Visibility.Collapsed : Visibility.Visible;
 
         ShowChip(_outputChip, _outputGlyph, online ? output : null);
-        ShowChip(_inputChip, _inputGlyph, online ? (inputMuted ? new DeviceBadge(GlyphMic, Theme.Current.Error) : input) : null);
+        ShowChip(_inputChip, _inputGlyph, online ? input : null);
         _tipTitle.Text = tooltip;
         if (!online)
         {
             SetInput(null);
             SetVolume(null);
             SetMuted(false);
-            SetMicLive(false);
+            SetMic(live: false, muted: false);
         }
     }
 

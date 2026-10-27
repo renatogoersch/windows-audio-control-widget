@@ -519,15 +519,15 @@ internal sealed partial class WidgetWindow : Window
             var outputName = NameOf(_outputs, effective) ?? L("dispositivo desconhecido");
             var suffix = runtime.DeviceId == null ? L(" (padrão do sistema)") : "";
 
-            // The microphone it records from: the one it is pinned to, or the default while it has a recording open.
-            var usesMic = runtime.InputId ?? (runtime.Pids.Any(capturing.Contains) ? _defaultInputId : null);
-            var micMuted = usesMic != null && SystemAudio.GetMuted(usesMic) == true;
             view.SetApp(icon, online: true, BadgeFor(effective, input: false), BadgeFor(runtime.InputId, input: true),
-                $"{config.Name} → {outputName}{suffix}", micMuted);
-            var inputName = runtime.InputId == null ? null : NameOf(_inputs, runtime.InputId) ?? L("dispositivo desconhecido");
-            view.SetInput(inputName != null && micMuted ? L("{0} (mudo)", inputName) : inputName);
+                $"{config.Name} → {outputName}{suffix}");
+            view.SetInput(runtime.InputId == null ? null : NameOf(_inputs, runtime.InputId) ?? L("dispositivo desconhecido"));
             view.SetMuted(runtime.Pids.Any(pid => audio.TryGetValue(pid, out var state) && state.Muted));
-            view.SetMicLive(runtime.Pids.Any(capturing.Contains));
+
+            // The microphone it records from: the one it is pinned to, or the default while it has a recording open.
+            var recording = runtime.Pids.Any(capturing.Contains);
+            var usesMic = runtime.InputId ?? (recording ? _defaultInputId : null);
+            view.SetMic(recording, usesMic != null && SystemAudio.GetMuted(usesMic) == true);
             ShowHotkeys(view, config);
         }
 

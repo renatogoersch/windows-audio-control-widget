@@ -11,8 +11,9 @@ COMO USAR
  4. Clique no ícone do app para escolher a saída de áudio e o microfone só daquele app.
     Role o mouse sobre o ícone para ajustar o volume; o clique do meio liga e desliga o mudo e o clique duplo do meio, o do microfone que o app do slot usa.
     O ícone pequeno no canto do slot mostra o tipo da saída (fone, caixa de som, monitor).
-    Um círculo verde no canto de cima = o app está usando o microfone. Uma linha verde fina
-    na borda de cima = o app está tocando som.
+    No canto de cima, à direita: círculo verde = o app está usando o microfone; vermelho = esse
+    microfone está mudo (bolinha cheia se o app está gravando, círculo vazio se não). Um contorno
+    verde no ícone pequeno = o app está tocando som.
  5. Slot do Windows (logo azul, o primeiro depois do headset): controla o que o Windows usa POR
     PADRÃO. Todo app que está em "Padrão do sistema" acompanha o que você escolher ali.
       - Clique: escolhe a saída e o microfone padrão do Windows.

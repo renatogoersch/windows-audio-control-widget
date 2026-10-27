@@ -11,8 +11,9 @@ HOW TO USE
  4. Click the app's icon to choose the audio output and microphone for that app only.
     Scroll the mouse wheel over the icon to adjust the volume; middle-click toggles mute and a double middle-click toggles the mute of the microphone that slot's app uses.
     The small icon in the corner of the slot shows the output type (headphones, speakers, monitor).
-    A green circle at the top = the app is using the microphone. A thin green line along the
-    top edge = the app is playing sound.
+    At the top right: a green dot = the app is using the microphone; red = that microphone is
+    muted (a filled dot if the app is recording, an empty circle if not). A green outline on the
+    small icon = the app is playing sound.
  5. Windows slot (blue logo, the first one after the headset): controls what Windows uses BY
     DEFAULT. Every app set to "System default" follows whatever you pick there.
       - Click: choose the Windows default output and microphone.
