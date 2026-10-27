@@ -90,6 +90,43 @@ internal static class SystemAudio
         }
     }
 
+    /// <summary>Whether this microphone is muted; null when it is not there.</summary>
+    public static bool? GetMuted(string deviceId)
+    {
+        try
+        {
+            OpenEndpoint(deviceId).GetMute(out var muted);
+            return muted;
+        }
+        catch (COMException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Flips the mute of one microphone and returns the new state (null when it is not there). The default microphone goes
+    /// through <see cref="ToggleMicMute()"/> so that the one calls use stays in step with it.
+    /// </summary>
+    public static bool? ToggleMicMute(string deviceId)
+    {
+        if (SameDevice(deviceId, Endpoints.GetDefaultId(EDataFlow.Capture, ERole.Console)))
+            return ToggleMicMute();
+
+        try
+        {
+            var endpoint = OpenEndpoint(deviceId);
+            endpoint.GetMute(out var muted);
+            var context = Guid.Empty;
+            endpoint.SetMute(!muted, ref context);
+            return !muted;
+        }
+        catch (COMException)
+        {
+            return null;
+        }
+    }
+
     public static MasterState? GetMaster()
     {
         try
@@ -148,6 +185,18 @@ internal static class SystemAudio
     {
         var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumeratorComObject();
         enumerator.GetDefaultAudioEndpoint(flow, role, out var device);
+        return OpenVolume(device);
+    }
+
+    static IAudioEndpointVolume OpenEndpoint(string deviceId)
+    {
+        var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumeratorComObject();
+        enumerator.GetDevice(deviceId, out var device);
+        return OpenVolume(device);
+    }
+
+    static IAudioEndpointVolume OpenVolume(IMMDevice device)
+    {
         var iid = typeof(IAudioEndpointVolume).GUID;
         device.Activate(ref iid, ClsctxAll, IntPtr.Zero, out var endpoint);
         return (IAudioEndpointVolume)endpoint;

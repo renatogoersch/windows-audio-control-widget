@@ -9,7 +9,7 @@ HOW TO USE
     (blue logo) and 3 app slots (+).
  3. Click an empty slot and choose an app that is open (Chrome, Discord, a game...).
  4. Click the app's icon to choose the audio output and microphone for that app only.
-    Scroll the mouse wheel over the icon to adjust the volume; middle-click toggles mute and a double middle-click toggles the microphone mute.
+    Scroll the mouse wheel over the icon to adjust the volume; middle-click toggles mute and a double middle-click toggles the mute of the microphone that slot's app uses.
     The small icon in the corner of the slot shows the output type (headphones, speakers, monitor).
     A green circle at the top = the app is using the microphone. A thin green line along the
     top edge = the app is playing sound.

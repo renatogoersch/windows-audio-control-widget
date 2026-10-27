@@ -328,7 +328,7 @@ internal sealed class SlotView : HoverBorder
         SetHotkeys(null, null, null, null);
     }
 
-    public void SetApp(ImageSource? icon, bool online, DeviceBadge? output, DeviceBadge? input, string tooltip)
+    public void SetApp(ImageSource? icon, bool online, DeviceBadge? output, DeviceBadge? input, string tooltip, bool inputMuted = false)
     {
         _logo.Visibility = Visibility.Collapsed;
         _icon.Source = icon;
@@ -341,7 +341,7 @@ internal sealed class SlotView : HoverBorder
         _glyph.Visibility = icon != null ? Visibility.Collapsed : Visibility.Visible;
 
         ShowChip(_outputChip, _outputGlyph, online ? output : null);
-        ShowChip(_inputChip, _inputGlyph, online ? input : null);
+        ShowChip(_inputChip, _inputGlyph, online ? (inputMuted ? new DeviceBadge(GlyphMic, Theme.Current.Error) : input) : null);
         _tipTitle.Text = tooltip;
         if (!online)
         {

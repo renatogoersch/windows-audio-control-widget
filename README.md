@@ -14,7 +14,7 @@ The program speaks **English or Portuguese**, following the Windows display lang
 | Click a slot with an app | Lists the audio outputs **and microphones**; click one to switch (✓ = current). Every output has a ↻ switch (see below) |
 | Scroll over a slot | The app's volume, 5% at a time |
 | Middle-click a slot | Mutes or unmutes the app (on the Windows slot: the master mute) |
-| Double middle-click a slot | Mutes or unmutes the default microphone |
+| Double middle-click a slot | Mutes or unmutes the microphone that slot's app uses: the one pinned to it, otherwise the default (on the Windows slot: the default) |
 | Hover | Tooltip: `App → output`, microphone (if pinned or in use), volume and shortcuts |
 | **Windows slot** (blue logo, right after the headset) | Click: switch the **Windows default** output and microphone. Scroll: master volume. Right-click: shortcuts |
 | Click the headset | Adds a slot (up to 8) |

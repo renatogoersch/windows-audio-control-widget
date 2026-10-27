@@ -364,7 +364,7 @@ internal sealed partial class WidgetWindow : Window
             view.Entered += ShowVolume;
             view.Scrolled += OnSlotScrolled;
             view.MiddleClicked += slotView => ToggleMute(slotView.Index);
-            view.MiddleDoubleClicked += _ => ToggleMicMute();
+            view.MiddleDoubleClicked += slotView => ToggleSlotMicMute(slotView.Index);
             if (_tipStyle != null)
                 view.ApplyTipStyle(_tipStyle);
             _views.Add(view);
@@ -518,9 +518,14 @@ internal sealed partial class WidgetWindow : Window
             var effective = runtime.DeviceId ?? _defaultOutputId;
             var outputName = NameOf(_outputs, effective) ?? L("dispositivo desconhecido");
             var suffix = runtime.DeviceId == null ? L(" (padrão do sistema)") : "";
+
+            // The microphone it records from: the one it is pinned to, or the default while it has a recording open.
+            var usesMic = runtime.InputId ?? (runtime.Pids.Any(capturing.Contains) ? _defaultInputId : null);
+            var micMuted = usesMic != null && SystemAudio.GetMuted(usesMic) == true;
             view.SetApp(icon, online: true, BadgeFor(effective, input: false), BadgeFor(runtime.InputId, input: true),
-                $"{config.Name} → {outputName}{suffix}");
-            view.SetInput(runtime.InputId == null ? null : NameOf(_inputs, runtime.InputId) ?? L("dispositivo desconhecido"));
+                $"{config.Name} → {outputName}{suffix}", micMuted);
+            var inputName = runtime.InputId == null ? null : NameOf(_inputs, runtime.InputId) ?? L("dispositivo desconhecido");
+            view.SetInput(inputName != null && micMuted ? L("{0} (mudo)", inputName) : inputName);
             view.SetMuted(runtime.Pids.Any(pid => audio.TryGetValue(pid, out var state) && state.Muted));
             view.SetMicLive(runtime.Pids.Any(capturing.Contains));
             ShowHotkeys(view, config);
@@ -1405,6 +1410,45 @@ internal sealed partial class WidgetWindow : Window
         view.SetMuted(now);
         view.Flash(true);
         _osd.Flash(icon, config.Name, now ? L("Mudo") : L("Som ativado"), new DeviceBadge(now ? "" : "", Theme.Current.Text));
+    }
+
+    /// <summary>
+    /// A double middle click on a slot: flips the mute of the microphone that slot's app records from, which is the one
+    /// it is pinned to or, when it follows the system, the default one.
+    /// </summary>
+    void ToggleSlotMicMute(int slot)
+    {
+        if (slot == SystemSlotIndex)
+        {
+            ToggleMicMute();
+            return;
+        }
+
+        if (slot < 0 || slot >= _settings.Slots.Count || _settings.Slots[slot] is not { } config)
+            return;
+
+        var icon = Icons.Get(config.ExePath);
+        var view = _views[slot];
+        if (_runtime[slot].Pids.Count == 0)
+        {
+            view.Flash(false);
+            _osd.Flash(icon, config.Name, L("App fechado"), null);
+            return;
+        }
+
+        var pinned = _runtime[slot].InputId;
+        var muted = pinned == null ? SystemAudio.ToggleMicMute() : SystemAudio.ToggleMicMute(pinned);
+        if (muted is not { } now)
+        {
+            view.Flash(false);
+            _osd.Flash(icon, config.Name, pinned == null ? L("Nenhum microfone padrão") : L("Microfone indisponível"), null);
+            return;
+        }
+
+        Refresh();
+        view.Flash(true);
+        _osd.Flash(icon, config.Name, now ? L("Microfone mudo") : L("Microfone ativado"),
+            new DeviceBadge("", now ? Theme.Current.Error : Theme.Current.Text));
     }
 
     /// <summary>

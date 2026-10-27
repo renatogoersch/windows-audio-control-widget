@@ -9,7 +9,7 @@ COMO USAR
     Windows (logo azul) e 3 slots de app (+).
  3. Clique num slot vazio e escolha um app que esteja aberto (Chrome, Discord, um jogo...).
  4. Clique no ícone do app para escolher a saída de áudio e o microfone só daquele app.
-    Role o mouse sobre o ícone para ajustar o volume; o clique do meio liga e desliga o mudo e o clique duplo do meio, o do microfone.
+    Role o mouse sobre o ícone para ajustar o volume; o clique do meio liga e desliga o mudo e o clique duplo do meio, o do microfone que o app do slot usa.
     O ícone pequeno no canto do slot mostra o tipo da saída (fone, caixa de som, monitor).
     Um círculo verde no canto de cima = o app está usando o microfone. Uma linha verde fina
     na borda de cima = o app está tocando som.

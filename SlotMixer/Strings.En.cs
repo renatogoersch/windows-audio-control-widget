@@ -40,6 +40,8 @@ internal static partial class Strings
         ["Microfone: {0}"] = "Microphone: {0}",
         ["Mudo  ·  volume {0}%"] = "Muted  ·  volume {0}%",
         ["Mudo"] = "Muted",
+        ["{0} (mudo)"] = "{0} (muted)",
+        ["Microfone indisponível"] = "Microphone unavailable",
         ["Volume {0}%  ·  role o mouse para ajustar  ·  clique do meio: mudo  ·  duplo: microfone"] = "Volume {0}%  ·  scroll the mouse wheel to adjust  ·  middle-click: mute  ·  double: microphone",
         ["Alternar saída: {0}"] = "Switch output: {0}",
         ["Volume +: {0}   ·   Volume −: {1}"] = "Volume +: {0}   ·   Volume −: {1}",
