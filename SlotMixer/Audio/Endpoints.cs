@@ -64,7 +64,7 @@ internal static class Endpoints
             device.GetId(out var id);
             return id;
         }
-        catch (COMException)
+        catch (Exception ex) when (ComFailure.Is(ex))
         {
             return null;
         }
@@ -116,13 +116,13 @@ internal static class Endpoints
 
                         visit(deviceId, pid, session);
                     }
-                    catch (COMException)
+                    catch (Exception ex) when (ComFailure.Is(ex))
                     {
                         // A session that ends mid-enumeration is simply skipped.
                     }
                 }
             }
-            catch (COMException)
+            catch (Exception ex) when (ComFailure.Is(ex))
             {
                 // A device that disappears mid-enumeration just has no sessions.
             }

@@ -186,7 +186,19 @@ internal sealed partial class WidgetWindow : Window
     protected override void OnContentRendered(EventArgs e)
     {
         base.OnContentRendered(e);
-        Refresh();
+
+        // A first Refresh that fails (an audio device that is not ready yet at sign-in) must not leave the widget
+        // half started: without the Tick, the timer and the hotkeys below it is alive but invisible and deaf.
+        // The timer refreshes again a moment later.
+        try
+        {
+            Refresh();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex);
+        }
+
         Tick();
         _timer.Start();
         if (!_isPrimary)

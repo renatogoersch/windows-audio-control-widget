@@ -42,7 +42,7 @@ internal static class SystemAudio
             device.Activate(ref iid, ClsctxAll, IntPtr.Zero, out var meter);
             return (IAudioMeterInformation)meter;
         }
-        catch (COMException)
+        catch (Exception ex) when (ComFailure.Is(ex))
         {
             return null;
         }
@@ -56,7 +56,7 @@ internal static class SystemAudio
             OpenEndpoint(EDataFlow.Capture, ERole.Console).GetMute(out var muted);
             return muted;
         }
-        catch (COMException)
+        catch (Exception ex) when (ComFailure.Is(ex))
         {
             return null;
         }
@@ -78,13 +78,13 @@ internal static class SystemAudio
             {
                 OpenEndpoint(EDataFlow.Capture, ERole.Communications).SetMute(!muted, ref context);
             }
-            catch (COMException)
+            catch (Exception ex) when (ComFailure.Is(ex))
             {
                 // No separate communications microphone.
             }
             return !muted;
         }
-        catch (COMException)
+        catch (Exception ex) when (ComFailure.Is(ex))
         {
             return null;
         }
@@ -98,7 +98,7 @@ internal static class SystemAudio
             OpenEndpoint(deviceId).GetMute(out var muted);
             return muted;
         }
-        catch (COMException)
+        catch (Exception ex) when (ComFailure.Is(ex))
         {
             return null;
         }
@@ -118,7 +118,7 @@ internal static class SystemAudio
             endpoint.SetMute(!muted, ref context);
             return !muted;
         }
-        catch (COMException)
+        catch (Exception ex) when (ComFailure.Is(ex))
         {
             return null;
         }
@@ -133,7 +133,7 @@ internal static class SystemAudio
             master.GetMute(out var muted);
             return new MasterState(level, muted);
         }
-        catch (COMException)
+        catch (Exception ex) when (ComFailure.Is(ex))
         {
             return null;
         }
@@ -153,7 +153,7 @@ internal static class SystemAudio
                 master.SetMute(false, ref context);
             return level;
         }
-        catch (COMException)
+        catch (Exception ex) when (ComFailure.Is(ex))
         {
             return null;
         }
@@ -170,7 +170,7 @@ internal static class SystemAudio
             master.SetMute(!muted, ref context);
             return !muted;
         }
-        catch (COMException)
+        catch (Exception ex) when (ComFailure.Is(ex))
         {
             return null;
         }
