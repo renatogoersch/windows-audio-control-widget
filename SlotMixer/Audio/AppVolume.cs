@@ -37,7 +37,7 @@ internal static class AppVolume
                 if (delta > 0)
                     session.Volume.SetMute(false, ref context);
             }
-            catch (Exception ex) when (ComFailure.Is(ex))
+            catch (Exception ex) when (ComFailure.Absorb(ex))
             {
                 // The session ended between enumeration and now.
             }
@@ -59,7 +59,7 @@ internal static class AppVolume
             {
                 session.Volume.SetMasterVolume(Math.Clamp(level, 0f, 1f), ref context);
             }
-            catch (Exception ex) when (ComFailure.Is(ex))
+            catch (Exception ex) when (ComFailure.Absorb(ex))
             {
                 // The session ended between enumeration and now.
             }
@@ -85,7 +85,7 @@ internal static class AppVolume
             {
                 session.Volume.SetMute(target, ref context);
             }
-            catch (Exception ex) when (ComFailure.Is(ex))
+            catch (Exception ex) when (ComFailure.Absorb(ex))
             {
                 // The session ended between enumeration and now.
             }
@@ -158,7 +158,7 @@ internal static class AppVolume
             {
                 result = meters[i].GetPeakValue(out peak);
             }
-            catch (Exception ex) when (ComFailure.Is(ex))
+            catch (Exception ex) when (ComFailure.Absorb(ex))
             {
                 result = -1;
                 peak = 0;

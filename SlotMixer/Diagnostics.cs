@@ -13,7 +13,7 @@ namespace SlotMixer;
 /// </summary>
 internal static class Diagnostics
 {
-    public static string Build(Settings settings, IReadOnlyList<AudioDevice> outputs, IReadOnlyList<AudioDevice> inputs, IEnumerable<string> widgetLines)
+    public static string Build(Settings settings, IReadOnlyList<AudioDevice> outputs, IReadOnlyList<AudioDevice> inputs, IEnumerable<string> widgetLines, IEnumerable<string>? audioLines = null)
     {
         var text = new StringBuilder();
 
@@ -71,11 +71,71 @@ internal static class Diagnostics
         Line($"Inputs ({inputs.Count}): " + string.Join("; ", inputs.Select(d => $"{d.Name} [{d.Kind}]")));
         Line();
 
+        if (audioLines != null)
+        {
+            foreach (var audioLine in audioLines)
+                Line(audioLine);
+            Line();
+        }
+
+        Line("Audio errors treated as \"not there\" (since the widget started):");
+        var swallowed = ComFailure.Summary();
+        foreach (var line in swallowed.Count == 0 ? new[] { "(none)" } : swallowed)
+            Line("  " + line);
+        Line();
+
         Line("error.log (last entries):");
         foreach (var line in ErrorLogTail(12))
             Line("  " + line);
 
         return Redact(text.ToString());
+    }
+
+    /// <summary>
+    /// One line about a slot: the app, whether its file and its processes are there, and the audio sessions found for those
+    /// processes. Without a session the volume line of the tooltip and the scroll have nothing to act on, which is the
+    /// first thing to look at when a slot "does nothing".
+    /// </summary>
+    public static string DescribeSlot(int number, SlotConfig? config, bool fileExists, IReadOnlyList<uint> pids, string output, string? input, IReadOnlyList<DeviceProbe> playback)
+    {
+        if (config == null)
+            return $"  #{number}: empty";
+
+        var text = new StringBuilder($"  #{number} {config.Name} ({Path.GetFileName(config.ExePath)}): {(fileExists ? "file found" : "FILE NOT FOUND")}");
+        if (pids.Count == 0)
+            return text.Append(", no process running (the slot shows it as closed)").ToString();
+
+        text.Append($", {pids.Count} process{(pids.Count == 1 ? "" : "es")} running, output {output}, microphone {input ?? "system default"}");
+
+        var mine = playback.SelectMany(device => device.Sessions.Where(s => pids.Contains(s.Pid)).Select(s => (Device: device.Name, Session: s))).ToList();
+        var counted = mine.Where(m => m.Session.Counted).ToList();
+        text.Append(counted.Count == 0
+            ? "; NO audio session found for it (the volume line and the scroll have nothing to act on)"
+            : $"; {counted.Count} audio session{(counted.Count == 1 ? "" : "s")}: " + string.Join(", ", counted.Select(m => $"{m.Device} {(m.Session.Active ? "active" : "idle")} {m.Session.Volume}{(m.Session.Note.Length > 0 ? $" ({m.Session.Note})" : "")}")));
+
+        var left = mine.Where(m => !m.Session.Counted).ToList();
+        if (left.Count > 0)
+            text.Append("; left out: " + string.Join(", ", left.Select(m => $"{m.Device} ({m.Session.Note})")));
+        return text.ToString();
+    }
+
+    /// <summary>The sessions of every device of one direction, with how long each device took to answer.</summary>
+    public static IEnumerable<string> DescribeDevices(string title, IReadOnlyList<DeviceProbe> probes)
+    {
+        yield return title;
+        if (probes.Count == 0)
+            yield return "  (no active device)";
+
+        foreach (var probe in probes)
+        {
+            yield return $"  {probe.Name}: {probe.Milliseconds} ms, " + (probe.Error != null ? $"FAILED {probe.Error}" : $"{probe.Sessions.Count} session{(probe.Sessions.Count == 1 ? "" : "s")}");
+            foreach (var session in probe.Sessions)
+            {
+                yield return $"    {session.Process ?? "?"} (pid {session.Pid}) {(session.Active ? "active" : "idle")}"
+                    + (session.Volume != null ? $" {session.Volume}" : "")
+                    + (session.Note.Length > 0 ? $"  [{session.Note}]" : "");
+            }
+        }
     }
 
     static string Size(Native.Rect rect) => $"{rect.Width}x{rect.Height}";

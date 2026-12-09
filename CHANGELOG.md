@@ -2,6 +2,18 @@
 
 Cada versão ganha uma seção `## X.Y.Z`; o texto dela vira o corpo do Release no GitHub (veja `tools/release-notes.ps1`).
 
+## 1.7.3
+
+**Português**
+
+- **Correção: apps cuja sessão de áudio é compartilhada por mais de um processo eram ignorados.** Nesse caso o Windows responde com um código de sucesso diferente de zero (AUDCLNT_S_NO_SINGLE_PROCESS) e o widget o tomava por falha e descartava a sessão: o app aparecia como aberto, mas sem a linha de volume na dica e sem resposta à rolagem. Agora a sessão conta.
+- **Diagnóstico mais completo ("Copiar diagnóstico").** Passa a trazer, por slot, o app, se o arquivo e os processos existem e quantas sessões de áudio foram achadas para ele (sem sessão, a dica de volume e a rolagem não têm o que ajustar); cada dispositivo de reprodução e de gravação, com o tempo que levou para responder, o erro que o derrubou (se houve) e as sessões que tem (programa, ativa ou parada, volume e o motivo de alguma ficar de fora); e os erros de áudio que o widget tratou como "dispositivo ausente", com a contagem. Só entram nomes de programas e de dispositivos de áudio, nada que identifique a pessoa.
+
+**English**
+
+- **Fix: apps whose audio session is shared by more than one process were ignored.** Windows then answers with a non-zero success code (AUDCLNT_S_NO_SINGLE_PROCESS) and the widget took it for a failure and dropped the session: the app showed as open, but with no volume line in the tooltip and no response to scrolling. The session now counts.
+- **A fuller diagnostic ("Copy diagnostics").** It now carries, for each slot, the app, whether its file and its processes exist and how many audio sessions were found for it (with no session, the volume tip and the scroll have nothing to adjust); every playback and recording device, with the time it took to answer, the error that stopped it (if any) and the sessions on it (program, active or idle, volume and the reason one is left out); and the audio errors the widget treated as "device not there", counted. Only names of programs and of audio devices go in, nothing that identifies the person.
+
 ## 1.7.2
 
 **Português**

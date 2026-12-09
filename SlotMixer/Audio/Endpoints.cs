@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 namespace SlotMixer.Audio;
@@ -8,6 +9,12 @@ internal enum DeviceKind { Speakers, Headphones, Headset, Monitor, Microphone, O
 internal sealed record AudioDevice(string Id, string Name, DeviceKind Kind);
 
 internal readonly record struct AudioSession(uint Pid, bool Active);
+
+/// <summary>One audio session as the diagnostic walk saw it. <see cref="Note"/> is empty for a session the app can use, else why it is left out.</summary>
+internal sealed record SessionInfo(uint Pid, string? Process, bool Active, string? Volume, string Note, bool Counted);
+
+/// <summary>What listing the sessions of one device gave: the time it took, the error that stopped it (if any), the sessions found.</summary>
+internal sealed record DeviceProbe(string Name, long Milliseconds, string? Error, List<SessionInfo> Sessions);
 
 internal static class Endpoints
 {
@@ -64,7 +71,7 @@ internal static class Endpoints
             device.GetId(out var id);
             return id;
         }
-        catch (Exception ex) when (ComFailure.Is(ex))
+        catch (Exception ex) when (ComFailure.Absorb(ex))
         {
             return null;
         }
@@ -111,21 +118,123 @@ internal static class Endpoints
                         sessions.GetSession(s, out var session);
                         if (session.IsSystemSoundsSession() == 0)
                             continue;
-                        if (session.GetProcessId(out var pid) != 0 || pid == 0)
+                        // A failure skips the session; a success code does not: a session shared by several processes answers
+                        // AUDCLNT_S_NO_SINGLE_PROCESS (a positive HRESULT) with the id of the process that created it.
+                        if (session.GetProcessId(out var pid) < 0 || pid == 0)
                             continue;
 
                         visit(deviceId, pid, session);
                     }
-                    catch (Exception ex) when (ComFailure.Is(ex))
+                    catch (Exception ex) when (ComFailure.Absorb(ex))
                     {
                         // A session that ends mid-enumeration is simply skipped.
                     }
                 }
             }
-            catch (Exception ex) when (ComFailure.Is(ex))
+            catch (Exception ex) when (ComFailure.Absorb(ex))
             {
                 // A device that disappears mid-enumeration just has no sessions.
             }
+        }
+    }
+
+    /// <summary>
+    /// The same walk as <see cref="ForEachSession(Action{string, uint, IAudioSessionControl2}, EDataFlow)"/>, for the
+    /// diagnostic text: it writes down everything it meets (also what the real walk leaves out), how long each device took
+    /// and the error that stopped a device, instead of swallowing it. Never throws.
+    /// </summary>
+    internal static List<DeviceProbe> ProbeSessions(EDataFlow flow)
+    {
+        var result = new List<DeviceProbe>();
+        IMMDeviceCollection devices;
+        uint deviceCount;
+        try
+        {
+            var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumeratorComObject();
+            enumerator.EnumAudioEndpoints(flow, DeviceStateActive, out devices);
+            devices.GetCount(out deviceCount);
+        }
+        catch (Exception ex)
+        {
+            result.Add(new DeviceProbe("(device list)", 0, ComFailure.Describe(ex), new List<SessionInfo>()));
+            return result;
+        }
+
+        for (uint d = 0; d < deviceCount; d++)
+        {
+            var watch = Stopwatch.StartNew();
+            var name = $"device {d + 1}";
+            string? error = null;
+            var found = new List<SessionInfo>();
+            try
+            {
+                devices.Item(d, out var device);
+                device.GetId(out var deviceId);
+                name = deviceId;
+                try
+                {
+                    name = ReadProperties(device, flow).Name ?? deviceId;
+                }
+                catch (Exception)
+                {
+                    // The name is a nicety: the id will do.
+                }
+
+                var iid = typeof(IAudioSessionManager2).GUID;
+                device.Activate(ref iid, ClsctxAll, IntPtr.Zero, out var manager);
+                ((IAudioSessionManager2)manager).GetSessionEnumerator(out var sessions);
+                sessions.GetCount(out var sessionCount);
+
+                for (var s = 0; s < sessionCount; s++)
+                    found.Add(ProbeSession(sessions, s));
+            }
+            catch (Exception ex)
+            {
+                error = ComFailure.Describe(ex);
+            }
+            result.Add(new DeviceProbe(name, watch.ElapsedMilliseconds, error, found));
+        }
+        return result;
+    }
+
+    static SessionInfo ProbeSession(IAudioSessionEnumerator sessions, int index)
+    {
+        try
+        {
+            sessions.GetSession(index, out var session);
+            var system = session.IsSystemSoundsSession() == 0;
+            var hr = session.GetProcessId(out var pid);
+            session.GetState(out var state);
+
+            string? volume = null;
+            try
+            {
+                var simple = (ISimpleAudioVolume)session;
+                simple.GetMasterVolume(out var level);
+                simple.GetMute(out var muted);
+                volume = muted ? $"{Math.Round(level * 100)}% muted" : $"{Math.Round(level * 100)}%";
+            }
+            catch (Exception ex)
+            {
+                volume = $"volume {ComFailure.Describe(ex)}";
+            }
+
+            // What the real walk (ForEachSession) does with it: system sounds and a failing or zero process id are skipped.
+            var note = system ? "system sounds"
+                : hr < 0 ? $"GetProcessId failed 0x{hr:X8}"
+                : pid == 0 ? "no process"
+                : hr > 0 ? $"shared by several processes (0x{hr:X8}), id of the one that created it"
+                : "";
+
+            string? process = null;
+            if (pid != 0 && Apps.GetExePath(pid) is { } path)
+                process = System.IO.Path.GetFileName(path);
+
+            return new SessionInfo(pid, process, state == 1, volume, note, Counted: !system && hr >= 0 && pid != 0);
+        }
+        catch (Exception ex)
+        {
+            return new SessionInfo(0, null, false, null, $"unreadable {ComFailure.Describe(ex)}", Counted: false);
         }
     }
 

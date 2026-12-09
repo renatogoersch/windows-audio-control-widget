@@ -1,13 +1,43 @@
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
+using SlotMixer.Audio;
 
 namespace SlotMixer;
 
 /// <summary>Help for people with a setup nobody on the project has: a diagnostic text to paste, and a way to report a problem.</summary>
 internal sealed partial class WidgetWindow
 {
-    string BuildDiagnostics() => SlotMixer.Diagnostics.Build(_settings, _outputs, _inputs, All.Select(DescribeWindow));
+    string BuildDiagnostics() => SlotMixer.Diagnostics.Build(_settings, _outputs, _inputs, All.Select(DescribeWindow), DescribeAudio());
+
+    /// <summary>
+    /// What each slot found in the audio system and, device by device, every session there is: it tells a slot that does
+    /// nothing because its app has no audio session apart from one whose devices do not answer.
+    /// </summary>
+    List<string> DescribeAudio()
+    {
+        var playback = Endpoints.ProbeSessions(EDataFlow.Render);
+        var recording = Endpoints.ProbeSessions(EDataFlow.Capture);
+
+        var lines = new List<string> { "App slots:" };
+        for (var i = 0; i < _settings.Slots.Count; i++)
+        {
+            var config = _settings.Slots[i];
+            var runtime = i < _runtime.Count ? _runtime[i] : new SlotRuntime();
+            var output = runtime.DeviceId == null
+                ? $"system default ({NameOf(_outputs, _defaultOutputId) ?? "unknown device"})"
+                : NameOf(_outputs, runtime.DeviceId) ?? "unknown device";
+            var input = runtime.InputId == null ? null : NameOf(_inputs, runtime.InputId) ?? "unknown device";
+            lines.Add(SlotMixer.Diagnostics.DescribeSlot(i + 1, config, config != null && File.Exists(config.ExePath), runtime.Pids, output, input, playback));
+        }
+
+        lines.Add("");
+        lines.AddRange(SlotMixer.Diagnostics.DescribeDevices("Playback devices and their audio sessions:", playback));
+        lines.Add("");
+        lines.AddRange(SlotMixer.Diagnostics.DescribeDevices("Recording devices and their audio sessions:", recording));
+        return lines;
+    }
 
     static string DescribeWindow(WidgetWindow window)
     {

@@ -184,7 +184,7 @@ internal sealed class ProcessCapture : IDisposable
         {
             _client.Stop();
         }
-        catch (Exception ex) when (ComFailure.Is(ex))
+        catch (Exception ex) when (ComFailure.Absorb(ex))
         {
             // The process (and its stream) is already gone.
         }
@@ -271,7 +271,7 @@ internal static class AppLevels
                     // Keeps the last value a moment so that the slower reader does not miss a short sound.
                     Peaks[pid] = Math.Max(heard, Peaks.TryGetValue(pid, out var previous) ? previous * 0.5f : 0f);
                 }
-                catch (Exception ex) when (ComFailure.Is(ex))
+                catch (Exception ex) when (ComFailure.Absorb(ex))
                 {
                     capture.Dispose();
                     open.Remove(pid);
