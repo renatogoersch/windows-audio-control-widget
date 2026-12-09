@@ -502,8 +502,15 @@ internal sealed partial class WidgetWindow : Window
                 continue;
             }
 
-            var icon = Icons.Get(config.ExePath);
             runtime.Pids = Apps.FindPids(config.ExePath);
+            if (runtime.Pids.Count == 0 && Apps.RepairedPath(config.ExePath) is { } repaired)
+            {
+                config.ExePath = repaired;
+                _settings.Save();
+                runtime.Pids = Apps.FindPids(repaired);
+            }
+
+            var icon = Icons.Get(config.ExePath);
             runtime.ActivePids = _settings.ShowActivity
                 ? runtime.Pids.Where(pid => audio.TryGetValue(pid, out var session) && session.Active).ToList()
                 : new List<uint>();
@@ -522,8 +529,7 @@ internal sealed partial class WidgetWindow : Window
                 continue;
             }
 
-            var livePath = Apps.GetExePath(runtime.Pids[0]);
-            if (livePath != null && !livePath.Equals(config.ExePath, StringComparison.OrdinalIgnoreCase))
+            if (Apps.AdoptedPath(config.ExePath, Apps.GetExePath(runtime.Pids[0])) is { } livePath)
             {
                 config.ExePath = livePath;
                 _settings.Save();

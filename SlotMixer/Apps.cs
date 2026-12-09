@@ -77,6 +77,48 @@ internal static class Apps
         return pids;
     }
 
+    /// <summary>
+    /// The path to remember for an app that was seen running at <paramref name="livePath"/>: a new folder is taken (Discord
+    /// moves to a new versioned one on every update), a different file name is not. While Chrome updates itself, its
+    /// running chrome.exe is renamed old_chrome.exe and moved to a Temp folder, and remembering that path made the slot
+    /// look for a program called "old_chrome" for good, so Chrome showed as closed while it was open.
+    /// </summary>
+    public static string? AdoptedPath(string configuredPath, string? livePath) =>
+        livePath != null
+        && !livePath.Equals(configuredPath, StringComparison.OrdinalIgnoreCase)
+        && Path.GetFileName(livePath).Equals(Path.GetFileName(configuredPath), StringComparison.OrdinalIgnoreCase)
+            ? livePath
+            : null;
+
+    const string UpdatePrefix = "old_";
+
+    /// <summary>The name an app has again when its update is over ("old_chrome.exe" is "chrome.exe"); null for any other name.</summary>
+    public static string? NameBeforeUpdate(string exePath)
+    {
+        var name = Path.GetFileName(exePath);
+        return Path.GetFileNameWithoutExtension(name).Length > UpdatePrefix.Length
+            && name.StartsWith(UpdatePrefix, StringComparison.OrdinalIgnoreCase)
+            ? name[UpdatePrefix.Length..]
+            : null;
+    }
+
+    /// <summary>
+    /// Puts right a path that an earlier version saved in the middle of an update (…\Temp\…\old_chrome.exe): the running
+    /// process under the real name gives the real path. Null when the path is not of that kind or the app is not running.
+    /// </summary>
+    public static string? RepairedPath(string exePath)
+    {
+        if (NameBeforeUpdate(exePath) is not { } realName)
+            return null;
+
+        foreach (var pid in FindPids(realName))
+        {
+            if (GetExePath(pid) is { } path && Path.GetFileName(path).Equals(realName, StringComparison.OrdinalIgnoreCase))
+                return path;
+        }
+        return null;
+    }
+
     /// <summary>Open apps worth putting in a slot: anything with an audio session, plus anything with a window.</summary>
     public static List<AppInfo> ListOpenApps(IEnumerable<string> excludedPaths)
     {
