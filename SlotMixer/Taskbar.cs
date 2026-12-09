@@ -88,5 +88,33 @@ internal static class Taskbar
 
     /// <summary>A full-screen game or presentation takes over the screen, the taskbar disappears with it.</summary>
     public static bool FullscreenAppActive() =>
-        Native.SHQueryUserNotificationState(out var state) == 0 && state is >= 1 and <= 4;
+        Native.SHQueryUserNotificationState(out var state) == 0 && StepsAside(state, ForegroundCoversItsDisplay);
+
+    /// <summary>
+    /// What <c>SHQueryUserNotificationState</c> says about the screen, read with care. "Not present" (locked, screen saver),
+    /// "D3D full screen" and "presentation mode" are taken as they come. "Busy" is not: Windows also answers it while
+    /// Do Not Disturb (Focus) is on, with nothing full-screen at all, and taking that for a game hid the widget for good.
+    /// So "busy" only counts when the window in front really covers its display.
+    /// </summary>
+    internal static bool StepsAside(int notificationState, Func<bool> foregroundCoversDisplay) => notificationState switch
+    {
+        1 or 3 or 4 => true,
+        2 => foregroundCoversDisplay(),
+        _ => false,
+    };
+
+    static bool ForegroundCoversItsDisplay()
+    {
+        var foreground = Native.GetForegroundWindow();
+        if (foreground == IntPtr.Zero || !Native.IsWindowVisible(foreground))
+            return false;
+
+        // The desktop and the taskbar are as big as the display and are in front whenever nothing else is.
+        if (Native.ClassName(foreground) is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd")
+            return false;
+
+        return Native.GetWindowRect(foreground, out var window)
+            && Monitors.OfWindow(foreground) is { } display
+            && Layout.CoversDisplay(window, display.Bounds);
+    }
 }

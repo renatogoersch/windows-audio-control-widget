@@ -24,6 +24,10 @@ internal static class Layout
     /// <summary>Space kept clear between the app buttons and the strip, in DIPs.</summary>
     public const double IconsGapDips = 8;
 
+    /// <summary>The window reaches every edge of the display: a full-screen video, a borderless game. A maximized window stops at the taskbar, so it does not.</summary>
+    public static bool CoversDisplay(Native.Rect window, Native.Rect display) =>
+        window.Left <= display.Left && window.Top <= display.Top && window.Right >= display.Right && window.Bottom >= display.Bottom;
+
     public static DockResult Compute(DockInput i)
     {
         // A small taskbar (or a low-DPI one) is shorter than the strip: shrink the strip instead of clipping it.

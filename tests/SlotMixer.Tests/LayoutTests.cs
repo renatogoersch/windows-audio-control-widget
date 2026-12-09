@@ -116,4 +116,56 @@ public class LayoutTests
         Assert.Equal(6080 - 200, x);
         Assert.Equal(1032 - 24 - 120, y);
     }
+
+    // ---- when the widget steps aside for a full-screen app ----------------------------------------------------------
+
+    static readonly Native.Rect Display = new() { Left = 0, Top = 0, Right = 5120, Bottom = 2160 };
+
+    [Fact]
+    public void Do_not_disturb_alone_does_not_hide_the_widget()
+    {
+        // Windows answers "busy" (2) while Do Not Disturb is on, with a normal window in front: the widget must stay.
+        Assert.False(Taskbar.StepsAside(2, () => false));
+    }
+
+    [Fact]
+    public void A_window_that_covers_the_display_while_busy_hides_the_widget()
+    {
+        Assert.True(Taskbar.StepsAside(2, () => true));
+    }
+
+    [Theory]
+    [InlineData(1)] // not present: locked, screen saver
+    [InlineData(3)] // exclusive Direct3D full screen
+    [InlineData(4)] // presentation mode
+    public void The_other_full_screen_states_are_trusted_without_looking_at_windows(int state)
+    {
+        Assert.True(Taskbar.StepsAside(state, () => throw new InvalidOperationException("must not be asked")));
+    }
+
+    [Theory]
+    [InlineData(5)] // accepts notifications: the normal state
+    [InlineData(6)] // quiet time
+    [InlineData(7)] // a Store app in front
+    public void Ordinary_states_never_hide_the_widget(int state)
+    {
+        Assert.False(Taskbar.StepsAside(state, () => true));
+    }
+
+    [Fact]
+    public void Busy_is_not_asked_about_windows_when_it_is_not_busy()
+    {
+        Assert.False(Taskbar.StepsAside(5, () => throw new InvalidOperationException("must not be asked")));
+    }
+
+    [Fact]
+    public void Only_a_window_reaching_every_edge_covers_the_display()
+    {
+        Assert.True(Layout.CoversDisplay(Display, Display));
+        Assert.True(Layout.CoversDisplay(new Native.Rect { Left = -8, Top = -8, Right = 5128, Bottom = 2168 }, Display)); // overshoot
+        // Maximized with a taskbar: it stops where the taskbar starts (72 px at 150 %).
+        Assert.False(Layout.CoversDisplay(new Native.Rect { Left = 0, Top = 0, Right = 5120, Bottom = 2088 }, Display));
+        // Half of the display, as the two windows side by side on the author's screen.
+        Assert.False(Layout.CoversDisplay(new Native.Rect { Left = 0, Top = 0, Right = 2560, Bottom = 2160 }, Display));
+    }
 }
