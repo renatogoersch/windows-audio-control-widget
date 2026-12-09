@@ -1,13 +1,13 @@
 {
-    "version": "1.7.2",
+    "version": "1.7.3",
     "description": "Windows Audio Control - Widget: taskbar widget that sets the output, microphone and volume of each app",
     "homepage": "https://github.com/renatogoersch/windows-audio-control-widget",
     "license": "MIT",
     "notes": "The exe is not code-signed, so Windows SmartScreen may warn on the first run. Scoop updates it with 'scoop update slotmixer'; the built-in updater only announces new versions here.",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/renatogoersch/windows-audio-control-widget/releases/download/v1.7.2/SlotMixer-autonomo.zip",
-            "hash": "c808192a0ead9da0b9fd8fbd88015b9af8f73a3c172c3ea574d88003356884b4"
+            "url": "https://github.com/renatogoersch/windows-audio-control-widget/releases/download/v1.7.3/SlotMixer-autonomo.zip",
+            "hash": "d7e03ecbef796cbef3ea2fa710bced53ab03955d20568572d039905c63da1554"
         }
     },
     "extract_dir": "SlotMixer",
