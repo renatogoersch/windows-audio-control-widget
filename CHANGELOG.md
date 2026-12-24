@@ -2,6 +2,16 @@
 
 Cada versão ganha uma seção `## X.Y.Z`; o texto dela vira o corpo do Release no GitHub (veja `tools/release-notes.ps1`).
 
+## 1.7.4
+
+**Português**
+
+- **Correção: o widget fica por cima de um jogo em tela cheia sem borda depois de uma atualização do Windows.** Por um tempo depois de se atualizar, o Windows responde "período de silêncio" em vez de "ocupado", mesmo com um jogo cobrindo a tela, e o widget entendia que não havia nada em tela cheia. Agora, nesse período, ele também verifica se a janela da frente cobre o monitor inteiro e, se cobrir, se esconde.
+
+**English**
+
+- **Fix: the widget stays on top of a borderless full-screen game after a Windows update.** For a while after updating itself, Windows answers "quiet time" instead of "busy", even with a game covering the screen, and the widget took that for nothing being full-screen. During that time it now also checks whether the window in front covers the whole display and, if so, hides.
+
 ## 1.7.3
 
 **Português**

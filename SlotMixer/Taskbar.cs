@@ -94,12 +94,13 @@ internal static class Taskbar
     /// What <c>SHQueryUserNotificationState</c> says about the screen, read with care. "Not present" (locked, screen saver),
     /// "D3D full screen" and "presentation mode" are taken as they come. "Busy" is not: Windows also answers it while
     /// Do Not Disturb (Focus) is on, with nothing full-screen at all, and taking that for a game hid the widget for good.
-    /// So "busy" only counts when the window in front really covers its display.
+    /// So "busy" only counts when the window in front really covers its display. "Quiet time" (6) gets the same check:
+    /// Windows answers it for a while after a system update, even with a borderless game in front.
     /// </summary>
     internal static bool StepsAside(int notificationState, Func<bool> foregroundCoversDisplay) => notificationState switch
     {
         1 or 3 or 4 => true,
-        2 => foregroundCoversDisplay(),
+        2 or 6 => foregroundCoversDisplay(),
         _ => false,
     };
 

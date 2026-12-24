@@ -135,6 +135,14 @@ public class LayoutTests
     }
 
     [Theory]
+    [InlineData(true)]  // a borderless game, right after a Windows update
+    [InlineData(false)] // an ordinary window
+    public void Quiet_time_hides_the_widget_only_when_a_window_covers_the_display(bool covers)
+    {
+        Assert.Equal(covers, Taskbar.StepsAside(6, () => covers));
+    }
+
+    [Theory]
     [InlineData(1)] // not present: locked, screen saver
     [InlineData(3)] // exclusive Direct3D full screen
     [InlineData(4)] // presentation mode
@@ -145,7 +153,6 @@ public class LayoutTests
 
     [Theory]
     [InlineData(5)] // accepts notifications: the normal state
-    [InlineData(6)] // quiet time
     [InlineData(7)] // a Store app in front
     public void Ordinary_states_never_hide_the_widget(int state)
     {
